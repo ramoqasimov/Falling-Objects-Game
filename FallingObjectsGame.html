@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falling Objects Game</title>
+</head>
+<body>
+    <!-- Oyun alanı -->
+<canvas id="gameCanvas" width="500" height="400"></canvas>
+
+<script>
+// 1) Canvas ve çizim context'i
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// 2) Oyuncu pozisyonu
+let playerX = 200;
+let playerY = 350;
+
+// 3) Top pozisyonu
+let ballX = Math.random() * 480;
+let ballY = 0;
+
+// 4) Skor ve can sayısı
+let score = 0;
+let lives = 3; // Başlangıçta 3 can
+
+// 5) Oyun durumu kontrolü
+let gameOver = false;
+
+// 6) Klavye ile oyuncu hareketi
+document.addEventListener("keydown", function(e) {
+  if (!gameOver) { // Oyun bittiyse hareket etmesin
+    if (e.key === "ArrowLeft") playerX -= 20;
+    if (e.key === "ArrowRight") playerX += 20;
+  }
+});
+
+// 7) Oyuncu çizme fonksiyonu
+function drawPlayer() {
+  ctx.fillStyle = "red";
+  ctx.fillRect(playerX, playerY, 50, 20);
+}
+
+// 8) Top çizme fonksiyonu
+function drawBall() {
+  ctx.beginPath();
+  ctx.arc(ballX, ballY, 10, 0, Math.PI * 2);
+  ctx.fillStyle = "yellow";
+  ctx.fill();
+  ctx.closePath();
+}
+
+// 9) Skor ve canları ekrana yazdırma
+function drawInfo() {
+  ctx.fillStyle = "black";
+  ctx.font = "20px Arial";
+  ctx.fillText("Skor: " + score, 10, 20);
+  ctx.fillText("Can: " + lives, 420, 20);
+}
+
+// 10) Game Over ekranı
+function drawGameOver() {
+  ctx.fillStyle = "black";
+  ctx.font = "40px Arial";
+  ctx.fillText("GAME OVER", 150, 200);
+  ctx.font = "20px Arial";
+  ctx.fillText("Skorun: " + score, 200, 240);
+  ctx.fillText("Yeniden başlamak için F5'e bas", 110, 280);
+}
+
+// 11) Oyun güncelleme fonksiyonu
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height); // Ekranı temizle
+
+  if (!gameOver) { // Eğer oyun bitmediyse
+    drawPlayer();
+    drawBall();
+    drawInfo();
+
+    // Top aşağıya insin
+    ballY += 3;
+
+    // Çarpışma kontrolü
+    if (ballY >= playerY && ballX > playerX && ballX < playerX + 50) {
+      score++;
+      ballY = 0;
+      ballX = Math.random() * 480;
+    }
+
+    // Top yere düşerse can eksilt
+    if (ballY > canvas.height) {
+      lives--; // Can eksilt
+      ballY = 0;
+      ballX = Math.random() * 480;
+
+      // Canlar bitmişse oyun bitsin
+      if (lives <= 0) {
+        gameOver = true;
+      }
+    }
+
+    requestAnimationFrame(update); // Sonsuz döngü
+  } 
+  else { // Oyun bittiyse
+    drawGameOver();
+  }
+}
+
+// 12) Oyunu başlat
+update();
+
+</script>
+
+</body>
+</html>
